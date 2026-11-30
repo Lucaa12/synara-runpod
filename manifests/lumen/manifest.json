@@ -102,6 +102,11 @@
       "size": null, "profiles": ["basic"], "sources": [],
       "note": "Our LoRA. Host it (HF private repo works with a token) and add the link here." },
 
+    { "file": "4x_foolhardy_Remacri.pth", "name": "4x Remacri upscaler", "folder": "models/upscale_models",
+      "size": "67 MB", "tolerance": 0.05, "profiles": ["basic"], "optional": true,
+      "note": "Named by the CRT post-process node. Upscaling is off by default, but ComfyUI flags the file as missing without it. Licence unverified.",
+      "sources": [{ "type": "hf", "repo": "FacehugmanIII/4x_foolhardy_Remacri", "file": "4x_foolhardy_Remacri.pth" }] },
+
     { "file": "krea2_turbo_openpose_controlnet.safetensors", "name": "Krea 2 OpenPose ControlNet LoRA", "folder": "models/loras",
       "size": null, "profiles": ["full"], "license": "Apache-2.0",
       "sources": [{ "type": "hf", "repo": "thedeoxen/Krea-2-pose-controlnet", "file": "krea2_turbo_openpose_controlnet.safetensors" }] }
