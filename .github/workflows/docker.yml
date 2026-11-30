@@ -27,5 +27,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/synara-studio:latest
-            ghcr.io/${{ github.repository_owner }}/synara-studio:${{ github.sha }}
+            ghcr.io/lucaa12/synara-runpod:latest
+            ghcr.io/lucaa12/synara-runpod:${{ github.sha }}

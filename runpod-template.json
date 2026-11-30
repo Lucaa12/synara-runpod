@@ -1,7 +1,7 @@
 {
   "_comment": "Values for a RunPod template (UI: Templates > New Template, or the REST/GraphQL API). Replace the image name after the first build.",
   "name": "Synara Studio (ComfyUI one-click)",
-  "imageName": "ghcr.io/YOUR_ORG/synara-studio:latest",
+  "imageName": "ghcr.io/lucaa12/synara-runpod:latest",
   "containerDiskInGb": 30,
   "volumeInGb": 60,
   "volumeMountPath": "/workspace",
