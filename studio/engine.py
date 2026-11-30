@@ -294,7 +294,7 @@ def auth_headers(url: str) -> dict:
     if host.endswith("huggingface.co") or host == "hf.co":
         t = settings.get("hf_token")
         return {"Authorization": f"Bearer {t}"} if t else {}
-    if host.endswith("civitai.com"):
+    if host.endswith(("civitai.com", "civitai.red")):
         t = settings.get("civitai_token")
         return {"Authorization": f"Bearer {t}"} if t else {}
     return {}
@@ -366,7 +366,7 @@ def hf_find_file(src: dict) -> str | None:
     return None
 
 
-def civitai_resolve(page_url: str) -> dict:
+def civitai_resolve(page_url: str, want: str | None = None) -> dict:
     """CivitAI page / API-download link -> {url, filename, size}."""
     u = urlparse(page_url)
     hdr = auth_headers(page_url)
@@ -385,6 +385,14 @@ def civitai_resolve(page_url: str) -> dict:
         if not vers:
             raise StepError("CivitAI model has no versions.")
         files = vers[0].get("files", [])
+        if want:  # prefer the version that actually ships the file we need
+            for v in vers:
+                if any(str(f.get("name", "")).lower() == want.lower() for f in v.get("files", [])):
+                    files = v["files"]
+                    break
+    if want:
+        named = [f for f in files if str(f.get("name", "")).lower() == want.lower()]
+        files = named or files
     cands = [f for f in files if str(f.get("name", "")).endswith(".safetensors")] or files
     cands.sort(key=lambda f: (not f.get("primary", False)))
     if not cands:
@@ -528,7 +536,7 @@ def fetch_model(job: Job, key: str, sources: list[dict], dest: Path, expected, t
                     job.log(f"{src['file']} not at that path; found {alt}")
                     return download(job, key, hf_url(src, alt), dest, auth_headers(urls[0]), expected, tol, sha256)
             if src["type"] == "civitai":
-                r = civitai_resolve(src["url"])
+                r = civitai_resolve(src["url"], dest.name)
                 return download(job, key, r["url"], dest, auth_headers(r["url"]), expected, tol, sha256)
             return download(job, key, src["url"], dest, auth_headers(src["url"]), expected, tol, sha256)
         except (Cancelled,):

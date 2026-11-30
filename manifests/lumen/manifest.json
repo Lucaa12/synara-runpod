@@ -90,12 +90,12 @@
       "sources": [{ "type": "hf", "repo": "Comfy-Org/Qwen-Image_ComfyUI", "file": "split_files/vae/qwen_image_vae.safetensors" }] },
 
     { "file": "skindetails_krea2_loraholic.safetensors", "name": "Skin details LoRA", "folder": "models/loras",
-      "size": "7.2 MB", "profiles": ["basic"], "sources": [],
-      "note": "Source TBD. Paste a CivitAI / Hugging Face / direct link in the install sheet." },
+      "size": "7.2 MB", "profiles": ["basic"],
+      "sources": [{ "type": "hf", "repo": "jay1000/krea2-loraholic-skin-details", "file": "skindetails_krea2_loraholic.safetensors" }] },
 
     { "file": "RealisticSnapshotKrea2V2.safetensors", "name": "Realistic Snapshot Krea2 V2", "folder": "models/loras",
-      "size": "1.56 GB", "profiles": ["basic"], "sources": [],
-      "note": "Source TBD. Paste a CivitAI / Hugging Face / direct link in the install sheet." },
+      "size": "1.56 GB", "profiles": ["basic"],
+      "sources": [{ "type": "civitai", "url": "https://civitai.red/models/2268008/realistic-snapshot-moss-image-krea2-zit" }] },
 
     { "file": "SYNARA-UNPOSED-KREA2TURBO-v1.0.safetensors", "name": "Synara Unposed LoRA v1.0", "folder": "models/loras",
       "size": null, "profiles": ["basic"], "sources": [],

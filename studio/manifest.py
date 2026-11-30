@@ -59,7 +59,7 @@ def source_from_url(url: str) -> dict:
     u = urlparse(url.strip())
     host = (u.netloc or "").lower()
     path = u.path
-    if host.endswith("civitai.com"):
+    if host.endswith(("civitai.com", "civitai.red")):
         return {"type": "civitai", "url": url.strip()}
     if host.endswith("huggingface.co") or host == "hf.co":
         m = re.match(r"^/([^/]+/[^/]+)/(?:blob|resolve)/([^/]+)/(.+)$", path)
