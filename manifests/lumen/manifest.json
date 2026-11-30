@@ -1,0 +1,124 @@
+{
+  "id": "lumen",
+  "title": "Lumen",
+  "kind": "photo",
+  "order": 1,
+  "hue": 28,
+  "description": "Krea 2 Turbo photo workflow with skin and realism LoRAs, plus an optional pose-controlled variant.",
+
+  "base": {
+    "repo": "https://github.com/Comfy-Org/ComfyUI.git",
+    "commit": null,
+    "min_version": "0.25.0",
+    "min_vram_gb": 24,
+    "recommended_disk_gb": 50,
+    "vram_note": "A tester measured ~23 GB VRAM and ~60 s per image with the pose LoRA, so 24 GB cards are the floor."
+  },
+
+  "size_tolerance": 0.03,
+
+  "profiles": [
+    { "id": "basic", "title": "Lumen Basic", "description": "Text-to-photo with the Synara, skin-detail and realism LoRAs." },
+    { "id": "full", "extends": "basic", "title": "Lumen Full", "badge": "+ Pose",
+      "description": "Everything in Basic plus the OpenPose ControlNet LoRA, DWPose and the Krea 2 edit nodes." }
+  ],
+  "everything": "full",
+
+  "notices": [
+    {
+      "id": "krea2-licence", "level": "warn", "ack": true, "profiles": ["basic"],
+      "title": "Krea 2 Community License",
+      "text": "The Krea 2 weights use a custom community licence. It is not an OSI open-source licence, so check its terms (especially for commercial use) before you publish results."
+    },
+    {
+      "id": "gpl-nodes", "level": "info", "profiles": ["basic"],
+      "title": "Node licences",
+      "text": "Synara nodes are GPL-3.0-or-later and KJNodes is GPL-3.0. Licences for CRT nodes, rgthree-comfy and controlnet_aux are unverified."
+    }
+  ],
+
+  "nodes": [
+    { "id": "comfyui-synara-nodes", "name": "Synara nodes", "repo": null, "commit": null,
+      "license": "GPL-3.0-or-later", "profiles": ["basic"],
+      "note": "Our repo. Paste its git URL below. Add a GitHub token in the menu if the repo is private." },
+
+    { "id": "synara-graphite", "name": "Synara Graphite theme", "repo": null, "commit": null,
+      "license": "MIT", "optional": true, "profiles": ["basic"],
+      "note": "Optional UI theme. Our repo, URL TBD." },
+
+    { "id": "crt-nodes", "name": "CRT nodes", "repo": "https://github.com/PGCRT/CRT-Nodes",
+      "manager_id": "crt-nodes", "dir": "CRT-Nodes", "commit": null, "requirements": true,
+      "license": "unverified", "profiles": ["basic"],
+      "note": "Repo found via ComfyUI Manager listing; please confirm it is the pack the workflow uses." },
+
+    { "id": "rgthree-comfy", "name": "rgthree-comfy", "repo": "https://github.com/rgthree/rgthree-comfy",
+      "commit": null, "license": "unverified", "profiles": ["basic"] },
+
+    { "id": "comfyui-krea2-ostris-edit", "name": "Krea2 Ostris Edit", "dir": "ComfyUI-Krea2-Ostris-Edit",
+      "repo": "https://github.com/ostris/ComfyUI-Krea2-Ostris-Edit", "commit": null, "requirements": true,
+      "license": "MIT", "profiles": ["full"] },
+
+    { "id": "comfyui-controlnet-aux", "name": "ControlNet preprocessors (DWPose)", "dir": "comfyui_controlnet_aux",
+      "repo": "https://github.com/Fannovel16/comfyui_controlnet_aux", "commit": null, "requirements": true,
+      "license": "unverified", "profiles": ["full"] },
+
+    { "id": "comfyui-kjnodes", "name": "KJNodes", "dir": "ComfyUI-KJNodes",
+      "repo": "https://github.com/kijai/ComfyUI-KJNodes", "commit": null, "requirements": true,
+      "license": "GPL-3.0", "profiles": ["full"] }
+  ],
+
+  "packages": [
+    { "id": "synara-deps", "name": "Synara node dependencies", "pip": ["kornia", "scipy", "av", "Pillow", "numpy"],
+      "profiles": ["basic"] }
+  ],
+
+  "models": [
+    { "file": "krea2_turbo_fp8_scaled.safetensors", "name": "Krea 2 Turbo (fp8 scaled)", "folder": "models/diffusion_models",
+      "size": "13.14 GB", "profiles": ["basic"], "license": "Krea 2 Community",
+      "sources": [{ "type": "hf", "repo": "Comfy-Org/Krea-2", "file": "diffusion_models/krea2_turbo_fp8_scaled.safetensors" }] },
+
+    { "file": "qwen3vl_4b_fp8_scaled.safetensors", "name": "Qwen3-VL 4B text encoder (fp8)", "folder": "models/text_encoders",
+      "size": "5.24 GB", "profiles": ["basic"], "license": "Apache-2.0",
+      "note": "Must be the full file with vision weights (Krea 2 text encoder type).",
+      "sources": [
+        { "type": "hf", "repo": "Comfy-Org/Krea-2", "file": "text_encoders/qwen3vl_4b_fp8_scaled.safetensors" },
+        { "type": "hf", "repo": "Comfy-Org/Qwen3-VL", "file": "text_encoders/qwen3vl_4b_fp8_scaled.safetensors" }
+      ] },
+
+    { "file": "qwen_image_vae.safetensors", "name": "Qwen Image VAE", "folder": "models/vae",
+      "size": "254 MB", "profiles": ["basic"], "license": "Apache-2.0",
+      "sources": [{ "type": "hf", "repo": "Comfy-Org/Qwen-Image_ComfyUI", "file": "split_files/vae/qwen_image_vae.safetensors" }] },
+
+    { "file": "skindetails_krea2_loraholic.safetensors", "name": "Skin details LoRA", "folder": "models/loras",
+      "size": "7.2 MB", "profiles": ["basic"], "sources": [],
+      "note": "Source TBD. Paste a CivitAI / Hugging Face / direct link in the install sheet." },
+
+    { "file": "RealisticSnapshotKrea2V2.safetensors", "name": "Realistic Snapshot Krea2 V2", "folder": "models/loras",
+      "size": "1.56 GB", "profiles": ["basic"], "sources": [],
+      "note": "Source TBD. Paste a CivitAI / Hugging Face / direct link in the install sheet." },
+
+    { "file": "SYNARA-UNPOSED-KREA2TURBO-v1.0.safetensors", "name": "Synara Unposed LoRA v1.0", "folder": "models/loras",
+      "size": null, "profiles": ["basic"], "sources": [],
+      "note": "Our LoRA. Host it (HF private repo works with a token) and add the link here." },
+
+    { "file": "krea2_turbo_openpose_controlnet.safetensors", "name": "Krea 2 OpenPose ControlNet LoRA", "folder": "models/loras",
+      "size": null, "profiles": ["full"], "license": "Apache-2.0",
+      "sources": [{ "type": "hf", "repo": "thedeoxen/Krea-2-pose-controlnet", "file": "krea2_turbo_openpose_controlnet.safetensors" }] }
+  ],
+
+  "prefetch": [
+    { "id": "dwpose-yolox", "name": "DWPose detector (yolox_l.onnx)", "repo": "yzd-v/DWPose", "file": "yolox_l.onnx",
+      "dest": "custom_nodes/comfyui_controlnet_aux/ckpts/yzd-v/DWPose/yolox_l.onnx", "profiles": ["full"] },
+    { "id": "dwpose-pose", "name": "DWPose estimator (torchscript)", "repo": "hr16/DWPose-TorchScript-BatchSize5",
+      "file": "dw-ll_ucoco_384_bs5.torchscript.pt",
+      "dest": "custom_nodes/comfyui_controlnet_aux/ckpts/hr16/DWPose-TorchScript-BatchSize5/dw-ll_ucoco_384_bs5.torchscript.pt",
+      "profiles": ["full"] }
+  ],
+
+  "workflows": [
+    { "file": "Lumen-basic.json", "name": "Lumen (basic)", "profiles": ["basic"] },
+    { "file": "Lumen.json", "name": "Lumen (full, pose)", "profiles": ["full"] }
+  ],
+
+  "inputs": "*"
+}
