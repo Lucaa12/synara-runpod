@@ -371,6 +371,7 @@ def civitai_resolve(page_url: str, want: str | None = None) -> dict:
     """CivitAI page / API-download link -> {url, filename, size}."""
     u = urlparse(page_url)
     hdr = auth_headers(page_url)
+    host = u.netloc.lower() or "civitai.com"  # stay on the host the link uses (civitai.red vs .com)
     if "/api/download/" in u.path:
         return {"url": page_url, "filename": None, "size": None}
     m = re.search(r"/models/(\d+)", u.path)
@@ -378,10 +379,10 @@ def civitai_resolve(page_url: str, want: str | None = None) -> dict:
         raise StepError("That doesn't look like a CivitAI model link.")
     version = (parse_qs(u.query).get("modelVersionId") or [None])[0]
     if version:
-        data = http_json(f"https://civitai.com/api/v1/model-versions/{version}", hdr)
+        data = http_json(f"https://{host}/api/v1/model-versions/{version}", hdr)
         files = data.get("files", [])
     else:
-        data = http_json(f"https://civitai.com/api/v1/models/{m.group(1)}", hdr)
+        data = http_json(f"https://{host}/api/v1/models/{m.group(1)}", hdr)
         vers = data.get("modelVersions") or []
         if not vers:
             raise StepError("CivitAI model has no versions.")
@@ -399,6 +400,9 @@ def civitai_resolve(page_url: str, want: str | None = None) -> dict:
     if not cands:
         raise StepError("CivitAI version has no downloadable file.")
     f = cands[0]
+    dl = urlparse(f["downloadUrl"])
+    if dl.netloc.lower().startswith("civitai.") and dl.netloc.lower() != host:
+        f["downloadUrl"] = dl._replace(netloc=host).geturl()
     return {"url": f["downloadUrl"], "filename": f.get("name"), "size": int(f["sizeKB"] * 1024) if f.get("sizeKB") else None}
 
 
