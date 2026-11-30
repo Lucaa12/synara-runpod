@@ -137,7 +137,7 @@ function heroCard(w) {
   let actions;
   if (running) {
     actions = h("div", { style: "width:100%;max-width:420px" },
-      h("div", { class: "prog-line" }, h("span", null, `Installing ${Math.round(job.pct)}%`), h("span", { class: "meta" }, fmtEta(job.eta))),
+      h("div", { class: "prog-line" }, h("span", null, `Installing ${Math.round(job.pct)}%`), h("span", { class: "meta" }, job.speed > 1e5 ? `${fmtBytes(job.speed)}/s` : "Setting up...")),
       h("div", { class: "bar" }, h("i", { style: `width:${job.pct}%` })),
       h("p", { class: "meta", style: "margin-top:10px" }, "You can close this window. The install keeps running."),
       h("button", { class: "linkbtn", style: "margin-top:8px", onclick: openProgress }, "View progress"));
@@ -232,7 +232,9 @@ function updateProgressModal(job) {
   if (!m || m.type !== "progress" || !m.refs) return;
   m.refs.pct.textContent = Math.round(job.pct) + "%";
   m.refs.bar.style.width = job.pct + "%";
-  m.refs.eta.textContent = job.eta ? "About " + fmtEta(job.eta).replace(" left", "") + " left" : "Working...";
+  const live = job.speed > 1e5;
+  m.refs.eta.textContent = live ? `Downloading · ${fmtBytes(job.speed)}/s` + (job.eta ? ` · about ${fmtEta(job.eta).replace(" left", "")} left` : "")
+    : (job.phase ? job.phase + "..." : "Working...") + " (setting up, this can take a few minutes)";
 }
 
 function plainReason(msg, state) {
