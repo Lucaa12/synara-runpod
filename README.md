@@ -21,7 +21,7 @@ pod :8188  ComfyUI        (started by Studio after the install, and again on eve
    `docker build -t ghcr.io/<org>/synara-studio:latest . && docker push ghcr.io/<org>/synara-studio:latest`
 2. Create a RunPod template from `runpod-template.json` (image, ports `8080/http, 8188/http`, volume 60 GB at `/workspace`).
    Put `HF_TOKEN` / `CIVITAI_TOKEN` / `GITHUB_TOKEN` in RunPod secrets if you want them pre-filled; they can also be pasted in the Studio menu.
-3. Deploy on a **24 GB+ GPU** with the volume attached, open port **8080**, pick **Lumen Basic** or **Lumen Full**, press Install.
+3. Deploy on a **24 GB+ GPU** with the volume attached, open port **8080**, press Install on **Synara Image**.
 
 Set `STUDIO_PASSWORD` in the template env to put HTTP basic auth in front of Studio (RunPod proxy URLs are unguessable but public).
 ComfyUI on :8188 has no auth, as on any RunPod ComfyUI template.
@@ -88,7 +88,7 @@ After an install, `GET /api/lock` (or `/workspace/studio/state.json`) shows the 
 
 | Item | Status |
 |---|---|
-| `Lumen.json`, `Lumen-basic.json` | Not in the repo yet. Drop them into `manifests/lumen/workflows/`. Until then the install sheet shows "File missing". |
+| `Lumen.json` | Shipped as the "Synara Image" workflow in `manifests/lumen/workflows/`. |
 | ComfyUI commit | Unpinned (latest master, which must be >= 0.25.0 for native Krea 2). Pin once you know a good one. |
 | Synara nodes, Synara Graphite repos | URLs TBD. Paste in the sheet or set `repo`/`commit`. |
 | CRT nodes | Set to `github.com/PGCRT/CRT-Nodes` (found via ComfyUI Manager listings). **Please confirm** it is the pack your workflow uses. Its README asks for `pip install -r requirements.txt`, so that is enabled. |

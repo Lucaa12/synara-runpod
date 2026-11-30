@@ -685,6 +685,8 @@ def overview_workflows() -> list[dict]:
     for wid, m in mf.load_all().items():
         profs = []
         for p in m.get("profiles", []):
+            if p.get("hidden"):
+                continue
             items = mf.select_items(m, p["id"])
             inst = remaining = 0
             for it in items:
