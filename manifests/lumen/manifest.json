@@ -39,8 +39,9 @@
 
   "nodes": [
     { "id": "comfyui-synara-nodes", "name": "Synara nodes", "repo": null, "commit": null,
+      "bundled": "nodes/comfyui-synara-nodes", "requirements": false,
       "license": "GPL-3.0-or-later", "profiles": ["basic"],
-      "note": "Our repo. Paste its git URL below. Add a GitHub token in the menu if the repo is private." },
+      "note": "Ships inside this template. Paste a git URL to use a repo instead." },
 
     { "id": "synara-graphite", "name": "Synara Graphite theme", "repo": null, "commit": null,
       "license": "MIT", "optional": true, "profiles": ["basic"],

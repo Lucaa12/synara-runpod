@@ -127,13 +127,19 @@ def select_items(m: dict, pid: str, everything: bool = False) -> list[dict]:
         ovr = ov.get(key)
         if ovr and ovr.get("url"):
             repo = ovr["url"]
+        bsrc = None
+        if n.get("bundled"):
+            cand = Path(m["_dir"]) / n["bundled"]
+            if cand.is_dir():
+                bsrc = str(cand)
         add(
             "node", n["id"], n.get("name", n["id"]),
             dir=n.get("dir") or (Path(urlparse(repo).path).stem if repo else n["id"]),
             repo=repo, commit=n.get("commit"), ref=n.get("ref"), manager_id=n.get("manager_id"),
             requirements=bool(n.get("requirements", False)), license=n.get("license"),
             optional=bool(n.get("optional", False)), note=n.get("note"),
-            group="Custom nodes", needs_source=not (repo or n.get("manager_id")),
+            bundled_src=bsrc,
+            group="Custom nodes", needs_source=not (repo or n.get("manager_id") or bsrc),
         )
 
     for p in m.get("packages", []):

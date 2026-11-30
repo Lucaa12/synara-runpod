@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import http.client
 import json
+import hashlib
 import os
 import re
 import shlex
@@ -572,6 +573,8 @@ def item_status(it: dict) -> dict:
         d = COMFY_DIR / "custom_nodes" / it["dir"]
         if not d.is_dir():
             return {"state": "missing"}
+        if it.get("bundled_src") and not (d / ".git").exists() and state.get("bundled", it["id"]) != _tree_hash(Path(it["bundled_src"])):
+            return {"state": "missing", "why": "update"}
         if (d / ".git").exists() and it.get("commit") and not git_head(d).startswith(it["commit"]):
             return {"state": "missing", "why": "pin changed"}
         if it.get("requirements"):
@@ -766,7 +769,35 @@ def write_constraints(job: Job):
         job.log("Pinned for pip: " + ", ".join(keep))
 
 
+def _tree_hash(root: Path) -> str:
+    h = hashlib.sha256()
+    for f in sorted(root.rglob("*")):
+        if f.is_file() and "__pycache__" not in f.parts:
+            h.update(str(f.relative_to(root)).encode())
+            h.update(f.read_bytes())
+    return h.hexdigest()
+
+
+def install_bundled_node(job: Job, it: dict):
+    """Copy a node pack that ships inside the manifest folder (no git needed)."""
+    src, dest = Path(it["bundled_src"]), COMFY_DIR / "custom_nodes" / it["dir"]
+    job.set(it["key"], msg="Copying bundled nodes...")
+    if dest.exists() and (dest / ".git").exists():
+        job.log(f"{dest.name} is a git checkout; leaving it as it is.")
+    else:
+        shutil.copytree(src, dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", ".git"))
+        state.set("bundled", it["id"], _tree_hash(src))
+    if it.get("requirements") and has_reqs(dest / "requirements.txt"):
+        job.set(it["key"], msg="Installing Python requirements...")
+        if run(job, pip_cmd() + ["-r", "requirements.txt"], cwd=dest) != 0:
+            raise StepError("requirements.txt failed to install (see log).")
+        state.set("nodereq", it["id"], _req_hash(dest))
+    job.set(it["key"], msg="bundled")
+
+
 def install_node(job: Job, it: dict):
+    if it.get("bundled_src") and not it.get("repo"):
+        return install_bundled_node(job, it)
     dest = COMFY_DIR / "custom_nodes" / it["dir"]
     repo = it.get("repo")
     if not repo and it.get("manager_id"):

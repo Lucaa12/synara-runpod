@@ -326,5 +326,27 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(mf.source_from_url("https://civitai.com/models/12?modelVersionId=3")["type"], "civitai")
 
 
+
+class BundledNodeTest(unittest.TestCase):
+    def test_bundled_node_copies_and_tracks_changes(self):
+        src = TMP / "bundle-src" / "mynodes"
+        src.mkdir(parents=True)
+        (src / "__init__.py").write_text("NODE_CLASS_MAPPINGS = {}\n")
+
+        class J:
+            def set(self, *a, **k): pass
+            def log(self, *a, **k): pass
+
+        it = {"id": "mynodes", "key": "node:mynodes", "kind": "node", "dir": "mynodes",
+              "bundled_src": str(src), "requirements": False}
+        self.assertEqual(engine.item_status(it)["state"], "missing")
+        engine.install_node(J(), it)
+        self.assertTrue((engine.COMFY_DIR / "custom_nodes" / "mynodes" / "__init__.py").exists())
+        self.assertEqual(engine.item_status(it)["state"], "installed")
+        (src / "extra.py").write_text("x = 1\n")
+        self.assertEqual(engine.item_status(it)["state"], "missing")
+        engine.install_node(J(), it)
+        self.assertEqual(engine.item_status(it)["state"], "installed")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
