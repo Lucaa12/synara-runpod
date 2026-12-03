@@ -3,7 +3,7 @@
   "name": "Synara Studio (ComfyUI one-click)",
   "imageName": "ghcr.io/lucaa12/synara-runpod:latest",
   "containerDiskInGb": 30,
-  "volumeInGb": 60,
+  "volumeInGb": 120,
   "volumeMountPath": "/workspace",
   "ports": ["8080/http", "8188/http", "22/tcp"],
   "env": {
@@ -12,5 +12,5 @@
     "CIVITAI_TOKEN": "{{ RUNPOD_SECRET_civitai_token }}",
     "GITHUB_TOKEN": "{{ RUNPOD_SECRET_github_token }}"
   },
-  "readme": "Open port 8080 (Synara Studio), pick a workflow, press Install. ComfyUI opens on 8188 when it finishes. Needs a 24 GB+ GPU and a 50 GB+ volume mounted at /workspace."
+  "readme": "Open port 8080 (Synara Studio), pick a workflow (Synara Image or Synara Video), press Install. ComfyUI opens on 8188 when it finishes. Needs a 24 GB+ GPU. Use a 120 GB volume at /workspace to hold both workflows."
 }

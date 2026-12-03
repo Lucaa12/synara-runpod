@@ -19,9 +19,9 @@ pod :8188  ComfyUI        (started by Studio after the install, and again on eve
 
 1. Build and push the image (`.github/workflows/docker.yml` does this to GHCR on push, after running the tests):
    `docker build -t ghcr.io/<org>/synara-studio:latest . && docker push ghcr.io/<org>/synara-studio:latest`
-2. Create a RunPod template from `runpod-template.json` (image, ports `8080/http, 8188/http`, volume 60 GB at `/workspace`).
+2. Create a RunPod template from `runpod-template.json` (image, ports `8080/http, 8188/http`, volume 120 GB at `/workspace`).
    Put `HF_TOKEN` / `CIVITAI_TOKEN` / `GITHUB_TOKEN` in RunPod secrets if you want them pre-filled; they can also be pasted in the Studio menu.
-3. Deploy on a **24 GB+ GPU** with the volume attached, open port **8080**, press Install on **Synara Image**.
+3. Deploy on a **24 GB+ GPU** with the volume attached, open port **8080**, press Install on **Synara Image** or **Synara Video**.
 
 Set `STUDIO_PASSWORD` in the template env to put HTTP basic auth in front of Studio (RunPod proxy URLs are unguessable but public).
 ComfyUI on :8188 has no auth, as on any RunPod ComfyUI template.
