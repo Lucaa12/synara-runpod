@@ -119,6 +119,11 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && S.modal)
 // ------------------------------------------------------------- workflows
 function wfProfile(w) { return w.profiles[w.profiles.length - 1]; }
 function installJob() { return S.job && S.job.kind === "install" ? S.job : null; }
+function jobWf(job) {
+  const m = job && /^Install ([^/]+)\//.exec(job.title || "");
+  const ws = (S.ov && S.ov.workflows) || [];
+  return (m && ws.find((w) => w.id === m[1])) || ws[0] || null;
+}
 
 function pageCreate() {
   const ov = S.ov;
@@ -127,12 +132,13 @@ function pageCreate() {
     h("h2", { class: "page" }, "Workflows"),
     h("p", { class: "sub" }, "One-click installs for your ComfyUI workflows."),
     !ov ? h("div", { class: "empty" }, "Connecting...") :
-      h("div", { class: wfs.length >= 3 ? "grid" : "" }, wfs.map(heroCard)));
+      h("div", { class: wfs.length >= 3 ? "grid" : "stackwf" }, wfs.map(heroCard)));
 }
 
 function heroCard(w) {
-  const p = wfProfile(w), ov = S.ov, job = installJob();
+  const p = wfProfile(w), ov = S.ov, anyJob = installJob(), job = anyJob && jobWf(anyJob) && jobWf(anyJob).id === w.id ? anyJob : null;
   const running = job && job.state === "running";
+  const otherBusy = !running && anyJob && anyJob.state === "running";
   const ready = p.ready && !running;
   let actions;
   if (running) {
@@ -152,7 +158,7 @@ function heroCard(w) {
         h("button", { class: "btn quiet", onclick: () => openInstall(w, p, "Repair") }, "Repair")));
   } else {
     actions = h("div", { class: "actions" },
-      h("button", { class: "btn primary lg", onclick: () => openInstall(w, p, "Install") }, "Install"),
+      h("button", { class: "btn primary lg", disabled: otherBusy || null, onclick: () => openInstall(w, p, "Install") }, "Install"),
       h("span", { class: "meta" }, p.remaining ? fmtBytes(p.remaining) + " download" : ""));
   }
   return h("article", { class: "hero" },
@@ -218,7 +224,7 @@ function openProgress() {
   const refs = { pct: h("div", { class: "big" }, "0%"), bar: h("i"), eta: h("p", null, "Starting...") };
   S.modal.refs = refs;
   showModal([
-    h("h3", null, "Installing Synara Image"),
+    h("h3", null, "Installing " + ((jobWf(S.job) || (S.ov && S.ov.workflows[0]) || {}).title || "")),
     h("p", null, "You can close this window. The install keeps running."),
     refs.pct, h("div", { class: "bar" }, refs.bar), h("p", { style: "margin-top:12px" }, refs.eta),
     h("div", { class: "foot" },
@@ -248,7 +254,8 @@ function plainReason(msg, state) {
 
 function endModal(job) {
   const bad = job.items.filter((i) => i.state === "error" || i.state === "needs_source");
-  const name = (S.ov && S.ov.workflows[0] && S.ov.workflows[0].title) || "Your workflow";
+  const wf = jobWf(job), name = (wf && wf.title) || "Your workflow";
+  S.lastWf = wf;
   if (job.state === "cancelled") { closeModal(); toast("Install cancelled. Progress is kept and will resume."); return; }
   if (job.state === "done" || (!bad.length && job.state !== "failed")) {
     S.modal = { type: "ready" };
@@ -271,7 +278,7 @@ function endModal(job) {
 }
 
 async function retryInstall() {
-  const w = S.ov.workflows[0];
+  const w = S.lastWf || S.ov.workflows[0];
   closeModal();
   if (!w) return;
   await openInstall(w, wfProfile(w), "Install");
@@ -295,7 +302,7 @@ async function pollJob() {
         await loadOverview();
         if (job.kind === "install") {
           if (S.modal && S.modal.type === "progress") endModal(job);
-          else if (job.state === "done") toast("Synara Image is ready.");
+          else if (job.state === "done") toast(`${(jobWf(job) || {}).title || "Workflow"} is ready.`);
           else if (job.state !== "cancelled") toast("The install needs attention. Open Workflows to retry.", true);
         } else {
           await loadLoras();

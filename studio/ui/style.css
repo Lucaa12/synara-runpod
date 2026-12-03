@@ -56,7 +56,7 @@ h2.page{margin:0 0 4px;font-size:40px;line-height:44px;font-weight:600;letter-sp
 
 /* hero card */
 .hero{display:grid;grid-template-columns:minmax(0,420px) 1fr;border:1px solid var(--line);border-radius:var(--r-xl);overflow:hidden;background:var(--bg)}
-.hero .thumb{background:var(--surface-2) center/cover;min-height:360px;background-position:50% 18%}
+.hero .thumb{background:linear-gradient(135deg,var(--accent-tint),var(--surface-2)) center/cover;min-height:360px;background-position:50% 18%}
 .hero .body{padding:40px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .over{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
 .hero h3{margin:0;font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.02em}
@@ -164,3 +164,4 @@ pre.log{max-height:50vh;overflow:auto;background:var(--surface);padding:12px;bor
   .inline{flex-direction:column}
   .btn,.field{min-height:44px}
 }
+.stackwf{display:flex;flex-direction:column;gap:24px}

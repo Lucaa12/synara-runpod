@@ -350,3 +350,12 @@ class BundledNodeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class MetamorphManifestTest(unittest.TestCase):
+    def test_total_matches_spec(self):
+        from studio import manifest as mf
+        m = mf.load_all()["metamorph"]
+        sizes = [mo["size"] for mo in m["models"]]
+        self.assertEqual(sum(sizes), 57689902429)
+        self.assertEqual(len(sizes), 8)

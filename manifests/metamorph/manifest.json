@@ -1,0 +1,232 @@
+{
+ "id": "metamorph",
+ "title": "Synara Video",
+ "kind": "video",
+ "order": 2,
+ "hue": 220,
+ "description": "Reference-to-video with MiniMax H3: character swap, realism and 4-step turbo LoRAs, with frame interpolation.",
+ "base": {
+  "repo": "https://github.com/Comfy-Org/ComfyUI.git",
+  "commit": null,
+  "min_version": "0.44.2",
+  "min_vram_gb": 24,
+  "recommended_disk_gb": 100,
+  "vram_note": "Use a 100 GB volume. The models alone are about 58 GB."
+ },
+ "size_tolerance": 0.0,
+ "profiles": [
+  {
+   "id": "full",
+   "title": "Synara Video",
+   "description": "Reference-to-video with MiniMax H3: character swap, realism and 4-step turbo LoRAs, with frame interpolation."
+  }
+ ],
+ "everything": "full",
+ "notices": [
+  {
+   "id": "h3-licence",
+   "level": "warn",
+   "ack": true,
+   "profiles": [
+    "full"
+   ],
+   "title": "MiniMax H3 Community License",
+   "text": "The MiniMax H3 models and LoRAs use the MiniMax H3 Community License. Its grant excludes the EU, UK, South Korea and the US, so check that you are allowed to use it where you are. The Singularity checkpoint is a fine-tune of H3."
+  },
+  {
+   "id": "gpl-nodes",
+   "level": "info",
+   "profiles": [
+    "full"
+   ],
+   "title": "Node licences",
+   "text": "The SEEDRAAI pack is GPL-3.0-or-later."
+  }
+ ],
+ "nodes": [
+  {
+   "id": "comfyui-videohelpersuite",
+   "name": "ComfyUI-VideoHelperSuite",
+   "repo": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite",
+   "commit": "4d907bee61e92c2e65af3bd6383a4e4d356126d1",
+   "requirements": true,
+   "profiles": [
+    "full"
+   ],
+   "note": "Video load and combine nodes. Needs ffmpeg (already in the image)."
+  },
+  {
+   "id": "comfyui-seedraai",
+   "name": "SEEDRAAI Dual-Clock Sampler",
+   "repo": null,
+   "commit": null,
+   "requirements": false,
+   "license": "GPL-3.0-or-later",
+   "profiles": [
+    "full"
+   ],
+   "note": "Our pack. Add its git URL, or bundle it in manifests/metamorph/nodes/."
+  }
+ ],
+ "packages": [
+  {
+   "id": "seedraai-deps",
+   "name": "SEEDRAAI dependencies",
+   "pip": [
+    "kornia",
+    "scipy",
+    "av"
+   ],
+   "profiles": [
+    "full"
+   ]
+  }
+ ],
+ "models": [
+  {
+   "file": "Minimax-h3_Singularity_ref2va_v2_int8.safetensors",
+   "name": "MiniMax H3 Singularity v2 (int8)",
+   "folder": "models/diffusion_models",
+   "size": 34004507622,
+   "profiles": [
+    "full"
+   ],
+   "sources": [
+    {
+     "type": "hf",
+     "repo": "WarmBloodAban/Minimax-h3_Singularity",
+     "file": "Minimax-h3_Singularity_ref2va_v2_int8.safetensors"
+    }
+   ],
+   "license": "MiniMax H3 Community",
+   "note": "v1.3 int8 has the same byte size but is a different file. Use the v2 name."
+  },
+  {
+   "file": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+   "name": "Qwen3-VL 32B text encoder (nvfp4)",
+   "folder": "models/text_encoders",
+   "size": 15687142551,
+   "profiles": [
+    "full"
+   ],
+   "sources": [
+    {
+     "type": "hf",
+     "repo": "Comfy-Org/MiniMax-H3",
+     "file": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+    }
+   ]
+  },
+  {
+   "file": "minimax_h3_video_vae_int8_convrot.safetensors",
+   "name": "H3 video VAE (int8 convrot)",
+   "folder": "models/vae",
+   "size": 3171670912,
+   "profiles": [
+    "full"
+   ],
+   "sources": [
+    {
+     "type": "hf",
+     "repo": "Kijai/MiniMax-H3-experimental",
+     "file": "minimax_h3_video_vae_int8_convrot.safetensors"
+    }
+   ],
+   "note": "Must be Kijai's file. Comfy-Org hosts a different file with the same name."
+  },
+  {
+   "file": "minimax_h3_audio_vae_fp32.safetensors",
+   "name": "H3 audio VAE",
+   "folder": "models/vae",
+   "size": 605254808,
+   "profiles": [
+    "full"
+   ],
+   "sources": [
+    {
+     "type": "hf",
+     "repo": "Comfy-Org/MiniMax-H3",
+     "file": "vae/minimax_h3_audio_vae_fp32.safetensors"
+    }
+   ]
+  },
+  {
+   "file": "rife_v4.26.safetensors",
+   "name": "RIFE v4.26 frame interpolation",
+   "folder": "models/frame_interpolation",
+   "size": 22674688,
+   "profiles": [
+    "full"
+   ],
+   "sources": [
+    {
+     "type": "hf",
+     "repo": "sisniha/frame_interpolation",
+     "file": "frame_interpolation/rife_v4.26.safetensors"
+    }
+   ]
+  },
+  {
+   "file": "pika_h3_flex_turbo_4step_ref2va.safetensors",
+   "name": "Pika H3 Flex Turbo LoRA (strength 1.0)",
+   "folder": "models/loras",
+   "size": 3912311400,
+   "profiles": [
+    "full"
+   ],
+   "sources": [
+    {
+     "type": "hf",
+     "repo": "akhaliq/Pika-H3-Flex-Turbo-LoRA",
+     "file": "pika_h3_flex_turbo_4step_ref2va.safetensors"
+    }
+   ],
+   "license": "MiniMax H3 Community"
+  },
+  {
+   "file": "h3-realism-people-t2v-i2v-r2v.safetensors",
+   "name": "H3 Realism People LoRA (strength 0.6)",
+   "folder": "models/loras",
+   "size": 131229656,
+   "profiles": [
+    "full"
+   ],
+   "sources": [
+    {
+     "type": "hf",
+     "repo": "fal/MiniMax-H3-Realism-People-LoRA",
+     "file": "h3-realism-people-t2v-i2v-r2v.safetensors"
+    }
+   ],
+   "license": "MiniMax H3 Community"
+  },
+  {
+   "file": "h3_character_swap_v1.5.safetensors",
+   "name": "H3 Character Swap LoRA (strength 1.0)",
+   "folder": "models/loras",
+   "size": 155110792,
+   "profiles": [
+    "full"
+   ],
+   "sources": [
+    {
+     "type": "hf",
+     "repo": "akatz-ai/MiniMax-H3-Character-Swap-LoRA",
+     "file": "h3_character_swap_v1.5.safetensors"
+    }
+   ],
+   "license": "MiniMax H3 Community"
+  }
+ ],
+ "prefetch": [],
+ "workflows": [
+  {
+   "file": "Metamorph.json",
+   "name": "Synara Video",
+   "profiles": [
+    "full"
+   ]
+  }
+ ],
+ "inputs": "*"
+}
