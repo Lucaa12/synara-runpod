@@ -40,7 +40,7 @@
     "full"
    ],
    "title": "Node licences",
-   "text": "The SEEDRAAI pack is GPL-3.0-or-later."
+   "text": "The Synara nodes are GPL-3.0-or-later."
   }
  ],
  "nodes": [
@@ -56,26 +56,29 @@
    "note": "Video load and combine nodes. Needs ffmpeg (already in the image)."
   },
   {
-   "id": "comfyui-seedraai",
-   "name": "SEEDRAAI Dual-Clock Sampler",
+   "id": "comfyui-synara-nodes",
+   "name": "Synara nodes",
    "repo": null,
    "commit": null,
+   "bundled": "nodes/comfyui-synara-nodes",
    "requirements": false,
    "license": "GPL-3.0-or-later",
    "profiles": [
     "full"
    ],
-   "note": "Our pack. Add its git URL, or bundle it in manifests/metamorph/nodes/."
+   "note": "Ships inside this template. Provides the Dual-Clock Sampler."
   }
  ],
  "packages": [
   {
-   "id": "seedraai-deps",
-   "name": "SEEDRAAI dependencies",
+   "id": "synara-deps",
+   "name": "Synara node dependencies",
    "pip": [
     "kornia",
     "scipy",
-    "av"
+    "av",
+    "Pillow",
+    "numpy"
    ],
    "profiles": [
     "full"

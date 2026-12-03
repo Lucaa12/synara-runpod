@@ -359,3 +359,12 @@ class MetamorphManifestTest(unittest.TestCase):
         sizes = [mo["size"] for mo in m["models"]]
         self.assertEqual(sum(sizes), 57689902429)
         self.assertEqual(len(sizes), 8)
+
+    def test_bundled_pack_copies_identical(self):
+        import filecmp
+        a = "manifests/lumen/nodes/comfyui-synara-nodes"
+        b = "manifests/metamorph/nodes/comfyui-synara-nodes"
+        cmp = filecmp.dircmp(a, b)
+        def same(c):
+            return not (c.left_only or c.right_only or c.diff_files) and all(same(s) for s in c.subdirs.values())
+        self.assertTrue(same(cmp))

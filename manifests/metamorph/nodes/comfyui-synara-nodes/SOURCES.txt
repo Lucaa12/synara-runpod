@@ -1,0 +1,6 @@
+SYNARA compatibility nodes — source attribution
+
+H3 sampler uses unmodified sampling.py, core.py and frame_grid.py from T8mars/comfyui-minimax-h3-audio-T8 at commit 3a23f333537d9a715aad7ce79af8d9ec891d9ad8, GPL-3.0-or-later. See h3_sampler/LICENSE-T8.txt and https://github.com/T8mars/comfyui-minimax-h3-audio-T8 . The SYNARA wrapper and combined distribution include GPL-covered code; source is included.
+Integer conversion follows TinyTerra/ComfyUI_tinyterraNodes, GPL-3.0; see LICENSE-TINYTERRA.txt.
+Seed representation follows WAS Node Suite, MIT; see LICENSE-WAS.txt.
+Lazy switch implements ComfyUI lazy evaluation behaviour compatible with BadCafeCode/execution-inversion-demo-comfyui; that upstream repository has no stated license, and its source is not redistributed here.
