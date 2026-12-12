@@ -4,6 +4,11 @@
 // ------------------------------------------------------------------ helpers
 const $ = (sel, root = document) => root.querySelector(sel);
 
+function loopVideo(v) {   // autoplay needs the muted *property*, not just the attribute
+  v.muted = true; v.defaultMuted = true;
+  v.addEventListener("loadeddata", () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); });
+  return v;
+}
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -180,7 +185,9 @@ function heroCard(w) {
   }
   const kind = (w.kind === "video" ? "VIDEO" : "IMAGE");
   return h("article", { class: "wcard" },
-    h("div", { class: "wthumb", style: w.cover ? `background-image:url('${w.cover}')` : "" }, h("span", { class: "tag" }, kind)),
+    h("div", { class: "wthumb", style: w.cover ? `background-image:url('${w.cover}')` : "" },
+      w.cover_video ? loopVideo(h("video", { src: w.cover_video, poster: w.cover || "", autoplay: true, muted: true, loop: true, playsinline: true, preload: "auto", "aria-hidden": "true" })) : null,
+      h("span", { class: "tag" }, kind)),
     h("div", { class: "wbody" },
       h("div", { class: "wtitle" }, w.title), h("div", { class: "wdesc" }, w.description),
       h("div", { class: "wmeta" }, ready ? "Installed" : p.remaining ? fmtBytes(p.remaining) + " download" : "Nothing to download"),

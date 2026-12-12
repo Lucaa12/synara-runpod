@@ -2,6 +2,8 @@
  "id": "metamorph",
  "title": "Synara Video",
  "kind": "video",
+ "cover": "thumb.jpg",
+ "cover_video": "preview.mp4",
  "order": 2,
  "hue": 220,
  "description": "Reference-to-video with MiniMax H3: character swap, realism and 4-step turbo LoRAs, with frame interpolation.",

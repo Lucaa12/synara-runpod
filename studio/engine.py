@@ -704,7 +704,8 @@ def overview_workflows() -> list[dict]:
         cover = m.get("cover")
         out.append({"id": wid, "title": m.get("title", wid), "kind": m.get("kind", "photo"),
                     "description": m.get("description", ""), "profiles": profs, "order": m.get("order", 100),
-                    "cover": f"/manifest-asset/{wid}/{cover}" if cover else None, "hue": m.get("hue")})
+                    "cover": f"/manifest-asset/{wid}/{cover}" if cover else None,
+                    "cover_video": f"/manifest-asset/{wid}/{m['cover_video']}" if m.get("cover_video") else None, "hue": m.get("hue")})
     out.sort(key=lambda w: (w["order"], w["title"]))
     return out
 

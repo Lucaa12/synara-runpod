@@ -5,6 +5,7 @@ import base64
 import hmac
 import json
 import mimetypes
+import re
 import os
 import sys
 import threading
@@ -138,19 +139,41 @@ class Handler(BaseHTTPRequestHandler):
     def file(self, p: Path, cache: bool = False):
         ctype = mimetypes.guess_type(str(p))[0] or "application/octet-stream"
         size = p.stat().st_size
-        self.send_response(200)
+        start, end, status = 0, size - 1, 200
+        rng = self.headers.get("Range", "")
+        m = re.match(r"bytes=(\d*)-(\d*)$", rng.strip()) if rng else None
+        if m and (m.group(1) or m.group(2)):          # video needs byte ranges (Safari)
+            if m.group(1):
+                start = int(m.group(1))
+                end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+            else:
+                start = max(size - int(m.group(2)), 0)
+            if start > end or start >= size:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            status = 206
+        self.send_response(status)
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(size))
+        self.send_header("Accept-Ranges", "bytes")
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.send_header("Content-Length", str(end - start + 1))
         self.send_header("Cache-Control", "public, max-age=3600" if cache else "no-cache")
         self.end_headers()
         if self.command == "HEAD":
             return
+        left = end - start + 1
         with open(p, "rb") as f:
-            while True:
-                b = f.read(1 << 20)
+            f.seek(start)
+            while left > 0:
+                b = f.read(min(1 << 20, left))
                 if not b:
                     break
                 self.wfile.write(b)
+                left -= len(b)
 
     # ----------------------------------------------------------------- api
     def api_overview(self, q):
