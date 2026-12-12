@@ -186,6 +186,7 @@ function heroCard(w) {
   const kind = (w.kind === "video" ? "VIDEO" : "IMAGE");
   return h("article", { class: "wcard" },
     h("div", { class: "wthumb", style: w.cover ? `background-image:url('${w.cover}')` : "" },
+      w.cover_video ? h("div", { class: "wblur", style: w.cover ? `background-image:url('${w.cover}')` : "" }) : null,
       w.cover_video ? loopVideo(h("video", { src: w.cover_video, poster: w.cover || "", autoplay: true, muted: true, loop: true, playsinline: true, preload: "auto", "aria-hidden": "true" })) : null,
       h("span", { class: "tag" }, kind)),
     h("div", { class: "wbody" },

@@ -223,8 +223,9 @@ pre.log{max-height:50vh;overflow:auto;background:var(--hf-bg);border:1px solid v
 .chip.on{background:var(--hf-btn-bg);border-color:var(--hf-btn-bg);color:var(--hf-btn-fg)}
 .cards{display:flex;flex-wrap:wrap;gap:16px}
 .wcard{flex:1 1 300px;max-width:520px;min-width:0;border:1px solid var(--hf-border);background:var(--hf-surface);display:flex;flex-direction:column}
-.wthumb{aspect-ratio:16/10;background:linear-gradient(135deg,var(--hf-pink-soft),var(--hf-surface)) center/cover;background-position:50% 22%;position:relative}
-.wthumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.wthumb{overflow:hidden;aspect-ratio:16/10;background:linear-gradient(135deg,var(--hf-pink-soft),var(--hf-surface)) center/cover;background-position:50% 22%;position:relative}
+.wthumb .wblur{position:absolute;inset:-24px;background:center/cover no-repeat;filter:blur(22px) saturate(1.1);opacity:.8}
+.wthumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .wthumb .tag{z-index:1;position:absolute;left:10px;top:10px;padding:3px 8px;background:var(--hf-surface);color:var(--hf-accent);font-size:10px}
 .wbody{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
 .wtitle{font-weight:600;font-size:16px}
