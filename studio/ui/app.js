@@ -353,6 +353,7 @@ async function pollJob() {
 async function loadOverview() {
   try {
     S.ov = await api("/api/overview");
+    const side = $(".side"); if (side) side.replaceWith(sidebar());
     if (S.ov.job && S.ov.job.state === "running" && !polling) pollJob();
   } catch (e) { /* offline */ }
 }
