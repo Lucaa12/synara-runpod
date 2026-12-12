@@ -152,17 +152,9 @@ function pageCreate() {
   const kinds = [...new Set(wfs.map(kindOf))];
   const c = ov && ov.comfy;
   const chip = (k, label) => h("button", { class: "chip" + ((S.filter || "") === k ? " on" : ""), onclick: () => { S.filter = k; renderPage(); } }, label);
-  const step = (n, t) => h("div", { class: "step" }, h("span", { class: "label acc" }, n), h("span", null, t));
   return h("div", { class: "page-col" },
     h("div", { class: "headrow" }, h("h1", { class: "hf-h" }, "Workflows"),
       ov ? h("span", { class: "pill" }, `${wfs.length} workflow${wfs.length === 1 ? "" : "s"} · ${fmtBytes(wfs.reduce((a, w) => a + (wfProfile(w).remaining || 0), 0))} to install`) : null),
-    h("div", { class: "hl" },
-      h("div", { class: "hl-top" },
-        h("div", null, h("div", { class: "hl-title" }, "One-click installs"), h("div", { class: "hl-sub" }, "Install a workflow and everything it needs: ComfyUI, custom nodes, models and LoRAs.")),
-        h("div", { class: "hl-actions" },
-          c && c.running ? h("a", { class: "btn primary", href: comfyUrl(), target: "_blank", rel: "noopener" }, "Open ComfyUI") :
-            c && c.installed && !c.starting ? h("button", { class: "btn primary", onclick: startComfy }, "Start ComfyUI") : null)),
-      h("div", { class: "steps" }, step("01", "Pick a workflow and press Install"), step("02", "Wait for the downloads to finish"), step("03", "Open ComfyUI and start generating"))),
     kinds.length > 1 ? h("div", { class: "chips" }, chip("", "All"), kinds.map((k) => chip(k, k[0].toUpperCase() + k.slice(1)))) : null,
     !ov ? h("div", { class: "empty" }, "Connecting...") : h("div", { class: "cards" }, shown.map(heroCard)));
 }
