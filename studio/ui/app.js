@@ -107,21 +107,18 @@ function setTheme(t) {
 const LOGO = '<svg width="26" height="22" viewBox="0 0 30 26" fill="none" aria-hidden="true"><path d="M2 24 15 2l13 22" stroke="currentColor" stroke-width="2"/><ellipse cx="15" cy="16" rx="14" ry="5" stroke="#E58FB3" stroke-width="1.5" transform="rotate(-14 15 16)"/></svg>';
 function sidebar() {
   const c = S.ov && S.ov.comfy;
-  const link = (r, label) => h("a", { href: "#/" + r, class: "navlink" + (S.route === r ? " on" : "") }, label);
+  const link = (r, label) => h("a", { href: "#/" + r, class: "tab" + (S.route === r ? " on" : "") }, label);
   const th = curTheme();
-  return h("aside", { class: "side" },
-    h("a", { href: "#/create", class: "logo" }, h("span", { html: LOGO }), "SYNARA STUDIO"),
-    h("nav", { class: "navlinks" }, link("create", "Workflows"), link("loras", "LoRAs")),
-    h("div", { class: "side-foot" },
-      h("div", { class: "toggle" },
-        h("button", { class: th === "light" ? "on" : "", onclick: () => setTheme("light") }, "Light"),
-        h("button", { class: th === "dark" ? "on" : "", onclick: () => setTheme("dark") }, "Dark")),
-      h("div", { class: "sidecard" },
-        h("span", { class: "label faint" }, "ComfyUI"),
-        h("span", { class: "sidestat" }, !c ? "Connecting..." : !c.installed ? "Not installed yet" : c.running ? "Running" : c.starting ? "Starting..." : "Stopped"),
-        c && c.running ? h("a", { class: "btn sm", href: comfyUrl(), target: "_blank", rel: "noopener" }, "Open ComfyUI") :
-          c && c.installed && !c.starting ? h("button", { class: "btn sm", onclick: startComfy }, "Start ComfyUI") : null),
-      h("button", { class: "btn sm", "aria-label": "Studio settings", onclick: openMenu }, "Settings")));
+  const state = !c ? "Connecting..." : !c.installed ? "ComfyUI not installed" : c.running ? "ComfyUI running" : c.starting ? "ComfyUI starting..." : "ComfyUI stopped";
+  return h("header", { class: "topbar" },
+    h("a", { href: "#/create", class: "logo" }, h("span", { html: LOGO }), "SYNARA"),
+    h("nav", { class: "tabs" }, link("create", "Workflows"), link("loras", "LoRAs")),
+    h("div", { class: "top-right" },
+      h("span", { class: "status" + (c && c.running ? " live" : "") }, h("i"), state),
+      c && c.running ? h("a", { class: "tlink", href: comfyUrl(), target: "_blank", rel: "noopener" }, "Open") :
+        c && c.installed && !c.starting ? h("button", { class: "tlink", onclick: startComfy }, "Start") : null,
+      h("button", { class: "tlink", "aria-label": "Switch theme", onclick: () => setTheme(th === "dark" ? "light" : "dark") }, th === "dark" ? "Light" : "Dark"),
+      h("button", { class: "tlink", "aria-label": "Studio settings", onclick: openMenu }, "Settings")));
 }
 
 // ------------------------------------------------------------- modal root
@@ -344,7 +341,7 @@ async function pollJob() {
 async function loadOverview() {
   try {
     S.ov = await api("/api/overview");
-    const side = $(".side"); if (side) side.replaceWith(sidebar());
+    const side = $(".topbar"); if (side) side.replaceWith(sidebar());
     if (S.ov.job && S.ov.job.state === "running" && !polling) pollJob();
   } catch (e) { /* offline */ }
 }
