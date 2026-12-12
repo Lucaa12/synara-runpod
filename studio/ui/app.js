@@ -90,19 +90,38 @@ const $page = () => $("#page");
 function render() {
   const app = $("#app");
   const y = window.scrollY;
-  app.replaceChildren(h("div", { class: "wrap" }, header(), h("main", { id: "page" }, S.route === "loras" ? pageLoras() : pageCreate())), nav());
+  app.replaceChildren(h("div", { class: "shell" }, sidebar(), h("main", { class: "main" }, h("div", { id: "page" }, S.route === "loras" ? pageLoras() : pageCreate()))));
   window.scrollTo(0, y);
 }
 function renderPage() { const p = $page(); if (p) p.replaceChildren(S.route === "loras" ? pageLoras() : pageCreate()); }
 
-function header() {
-  return h("div", { class: "top" },
-    h("h1", { class: "brand" }, "Synara ", h("span", null, "Studio")),
-    h("button", { class: "icon-btn", "aria-label": "Studio menu", onclick: openMenu, html: I.menu }));
+function curTheme() {
+  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") return t; } catch (e) { /* ignore */ }
+  return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
-function nav() {
-  const item = (r, label) => h("a", { href: "#/" + r, class: S.route === r ? "on" : "" }, label);
-  return h("nav", { class: "nav" }, item("create", "Workflows"), item("loras", "LoRAs"));
+function setTheme(t) {
+  try { localStorage.setItem("theme", t); } catch (e) { /* ignore */ }
+  document.documentElement.dataset.theme = t;
+  render();
+}
+const LOGO = '<svg width="26" height="22" viewBox="0 0 30 26" fill="none" aria-hidden="true"><path d="M2 24 15 2l13 22" stroke="currentColor" stroke-width="2"/><ellipse cx="15" cy="16" rx="14" ry="5" stroke="#E58FB3" stroke-width="1.5" transform="rotate(-14 15 16)"/></svg>';
+function sidebar() {
+  const c = S.ov && S.ov.comfy;
+  const link = (r, label) => h("a", { href: "#/" + r, class: "navlink" + (S.route === r ? " on" : "") }, label);
+  const th = curTheme();
+  return h("aside", { class: "side" },
+    h("a", { href: "#/create", class: "logo" }, h("span", { html: LOGO }), "SYNARA STUDIO"),
+    h("nav", { class: "navlinks" }, link("create", "Workflows"), link("loras", "LoRAs")),
+    h("div", { class: "side-foot" },
+      h("div", { class: "toggle" },
+        h("button", { class: th === "light" ? "on" : "", onclick: () => setTheme("light") }, "Light"),
+        h("button", { class: th === "dark" ? "on" : "", onclick: () => setTheme("dark") }, "Dark")),
+      h("div", { class: "sidecard" },
+        h("span", { class: "label faint" }, "ComfyUI"),
+        h("span", { class: "sidestat" }, !c ? "Connecting..." : !c.installed ? "Not installed yet" : c.running ? "Running" : c.starting ? "Starting..." : "Stopped"),
+        c && c.running ? h("a", { class: "btn sm", href: comfyUrl(), target: "_blank", rel: "noopener" }, "Open ComfyUI") :
+          c && c.installed && !c.starting ? h("button", { class: "btn sm", onclick: startComfy }, "Start ComfyUI") : null),
+      h("button", { class: "btn sm", "aria-label": "Studio settings", onclick: openMenu }, "Settings")));
 }
 
 // ------------------------------------------------------------- modal root
@@ -128,11 +147,24 @@ function jobWf(job) {
 function pageCreate() {
   const ov = S.ov;
   const wfs = ov ? ov.workflows : [];
-  return h("div", null,
-    h("h2", { class: "page" }, "Workflows"),
-    h("p", { class: "sub" }, "One-click installs for your ComfyUI workflows."),
-    !ov ? h("div", { class: "empty" }, "Connecting...") :
-      h("div", { class: wfs.length >= 3 ? "grid" : "stackwf" }, wfs.map(heroCard)));
+  const kindOf = (w) => (w.kind === "video" ? "video" : "image");
+  const shown = wfs.filter((w) => !S.filter || kindOf(w) === S.filter);
+  const kinds = [...new Set(wfs.map(kindOf))];
+  const c = ov && ov.comfy;
+  const chip = (k, label) => h("button", { class: "chip" + ((S.filter || "") === k ? " on" : ""), onclick: () => { S.filter = k; renderPage(); } }, label);
+  const step = (n, t) => h("div", { class: "step" }, h("span", { class: "label acc" }, n), h("span", null, t));
+  return h("div", { class: "page-col" },
+    h("div", { class: "headrow" }, h("h1", { class: "hf-h" }, "Workflows"),
+      ov ? h("span", { class: "pill" }, `${wfs.length} workflow${wfs.length === 1 ? "" : "s"} · ${fmtBytes(wfs.reduce((a, w) => a + (wfProfile(w).remaining || 0), 0))} to install`) : null),
+    h("div", { class: "hl" },
+      h("div", { class: "hl-top" },
+        h("div", null, h("div", { class: "hl-title" }, "One-click installs"), h("div", { class: "hl-sub" }, "Install a workflow and everything it needs: ComfyUI, custom nodes, models and LoRAs.")),
+        h("div", { class: "hl-actions" },
+          c && c.running ? h("a", { class: "btn primary", href: comfyUrl(), target: "_blank", rel: "noopener" }, "Open ComfyUI") :
+            c && c.installed && !c.starting ? h("button", { class: "btn primary", onclick: startComfy }, "Start ComfyUI") : null)),
+      h("div", { class: "steps" }, step("01", "Pick a workflow and press Install"), step("02", "Wait for the downloads to finish"), step("03", "Open ComfyUI and start generating"))),
+    kinds.length > 1 ? h("div", { class: "chips" }, chip("", "All"), kinds.map((k) => chip(k, k[0].toUpperCase() + k.slice(1)))) : null,
+    !ov ? h("div", { class: "empty" }, "Connecting...") : h("div", { class: "cards" }, shown.map(heroCard)));
 }
 
 function heroCard(w) {
@@ -142,30 +174,30 @@ function heroCard(w) {
   const ready = p.ready && !running;
   let actions;
   if (running) {
-    actions = h("div", { style: "width:100%;max-width:420px" },
+    actions = h("div", { class: "cardprog" },
       h("div", { class: "prog-line" }, h("span", null, `Installing ${Math.round(job.pct)}%`), h("span", { class: "meta" }, job.speed > 1e5 ? `${fmtBytes(job.speed)}/s` : "Setting up...")),
       h("div", { class: "bar" }, h("i", { style: `width:${job.pct}%` })),
-      h("p", { class: "meta", style: "margin-top:10px" }, "You can close this window. The install keeps running."),
-      h("button", { class: "linkbtn", style: "margin-top:8px", onclick: openProgress }, "View progress"));
+      h("p", { class: "meta" }, "You can close this window. The install keeps running."),
+      h("button", { class: "btn", onclick: openProgress }, "View progress"));
   } else if (ready) {
     const up = ov.comfy.running;
-    actions = h("div", null,
-      h("div", { class: "status" + (up ? "" : " off") }, h("i"), up ? "Running" : ov.comfy.starting ? "Starting..." : "Installed"),
-      h("div", { class: "actions" },
-        up ? h("a", { class: "btn primary lg", href: comfyUrl(), target: "_blank", rel: "noopener" }, "Open ComfyUI", h("span", { html: I.out })) :
-          h("button", { class: "btn primary lg", onclick: startComfy }, "Start ComfyUI"),
-        h("button", { class: "btn quiet", onclick: () => openInstall(w, p, "Update") }, "Update"),
-        h("button", { class: "btn quiet", onclick: () => openInstall(w, p, "Repair") }, "Repair")));
+    actions = h("div", { class: "btnrow" },
+      up ? h("a", { class: "btn primary", href: comfyUrl(), target: "_blank", rel: "noopener" }, "Open ComfyUI") :
+        h("button", { class: "btn primary", onclick: startComfy }, "Start ComfyUI"),
+      h("button", { class: "btn", onclick: () => openInstall(w, p, "Update") }, "Update"),
+      h("button", { class: "btn", onclick: () => openInstall(w, p, "Repair") }, "Repair"));
   } else {
-    actions = h("div", { class: "actions" },
-      h("button", { class: "btn primary lg", disabled: otherBusy || null, onclick: () => openInstall(w, p, "Install") }, "Install"),
-      h("span", { class: "meta" }, p.remaining ? fmtBytes(p.remaining) + " download" : ""));
+    actions = h("div", { class: "btnrow" },
+      h("button", { class: "btn primary", disabled: otherBusy || null, onclick: () => openInstall(w, p, "Install") }, "Install"));
   }
-  return h("article", { class: "hero" },
-    h("div", { class: "thumb", style: w.cover ? `background-image:url('${w.cover}')` : "" }),
-    h("div", { class: "body" },
-      h("div", { class: "over" }, (w.kind === "video" ? "Video" : "Image") + " workflow"),
-      h("h3", null, w.title), h("p", null, w.description), actions));
+  const kind = (w.kind === "video" ? "VIDEO" : "IMAGE");
+  return h("article", { class: "wcard" },
+    h("div", { class: "wthumb", style: w.cover ? `background-image:url('${w.cover}')` : "" }, h("span", { class: "tag" }, kind)),
+    h("div", { class: "wbody" },
+      h("div", { class: "wtitle" }, w.title), h("div", { class: "wdesc" }, w.description),
+      h("div", { class: "wmeta" }, ready ? "Installed" : p.remaining ? fmtBytes(p.remaining) + " download" : "Nothing to download"),
+      h("div", { class: "wmeta" }, "ComfyUI workflow · " + (p.total || p.count || "") + (p.total || p.count ? " items" : "")),
+      actions));
 }
 
 async function startComfy() {
@@ -358,10 +390,10 @@ function pageLoras() {
     h("div", { class: "top2" }, h("div", { class: "nm" }, u.name), u.error ? h("span", { class: "sz", style: "color:var(--err)" }, u.error) : h("span", { class: "sz" }, u.done ? "Done" : Math.round((100 * u.sent) / u.total) + "%")),
     u.error ? null : h("div", { class: "bar sm" }, h("i", { style: `width:${(100 * u.sent) / u.total}%` })))));
   (lib || []).forEach((l) => rows.push(loraRow(l)));
-  return h("div", { class: "two" },
-    h("div", null,
-      h("h2", { class: "page", style: "font-size:48px" }, "LoRAs"),
-      h("p", { class: "sub", style: "margin-bottom:24px" }, "Add your own to use in ComfyUI."),
+  return h("div", { class: "page-col" },
+    h("div", { class: "headrow" }, h("h1", { class: "hf-h" }, "LoRAs")),
+    h("div", { class: "narrow" },
+      h("p", { class: "sub", style: "margin:0 0 20px" }, "Add your own LoRAs to use in ComfyUI. Paste a link or upload a file."),
       h("div", { class: "card" }, h("h4", null, "Add by link"), h("p", null, "A CivitAI or Hugging Face page."),
         h("div", { class: "inline" }, linkIn, h("button", { class: "btn primary", disabled: busy || null, onclick: addLink }, "Install")),
         S.linkBad ? h("div", { class: "errtxt" }, "That link is not a LoRA. Use a CivitAI or Hugging Face page, or a .safetensors file.") : null,
@@ -447,13 +479,6 @@ function openMenu() {
   const ov = S.ov;
   if (!ov) return;
   S.modal = { type: "menu" };
-  const theme = (() => { try { return localStorage.getItem("theme") || "system"; } catch (e) { return "system"; } })();
-  const setTheme = (t) => {
-    try { t === "system" ? localStorage.removeItem("theme") : localStorage.setItem("theme", t); } catch (e) { /* ignore */ }
-    if (t === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-    openMenu();
-  };
-  const seg = h("div", { class: "seg" }, ["system", "light", "dark"].map((t) => h("button", { class: theme === t ? "on" : "", onclick: () => setTheme(t) }, t[0].toUpperCase() + t.slice(1))));
   const c = ov.comfy;
   const act = (action) => async () => { try { await api("/api/comfy", { body: { action } }); toast("ComfyUI: " + action); setTimeout(async () => { await loadOverview(); openMenu(); renderPage(); }, 2500); } catch (e) { toast(e.message, true); } };
   const tokenField = (label, key, ph) => {
@@ -464,7 +489,6 @@ function openMenu() {
   showModal([
     h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-bottom:16px" }, h("h3", { style: "margin:0" }, "Studio"),
       h("button", { class: "icon-btn", "aria-label": "Close", onclick: closeModal, html: I.x })),
-    h("div", { class: "mrow" }, h("b", null, "Appearance"), seg),
     h("div", { class: "mrow" }, h("div", null, h("b", null, "ComfyUI"), h("small", null, !c.installed ? "Not installed yet" : c.running ? "Running" : c.starting ? "Starting..." : "Stopped")),
       h("div", { style: "display:flex;gap:8px" },
         c.installed && !c.running && !c.starting ? h("button", { class: "btn sm", onclick: act("start") }, "Start") : null,
