@@ -337,7 +337,7 @@ function looksLikeLora(u) {
 function pageLoras() {
   const loraJob = S.job && S.job.kind === "lora" ? S.job : null;
   const busy = S.job && S.job.state === "running";
-  const linkIn = h("input", { class: "field" + (S.linkBad ? " bad" : ""), placeholder: "Paste a CivitAI or Hugging Face link", value: S.loraUrl, "aria-label": "LoRA link",
+  const linkIn = h("input", { class: "field" + (S.linkBad ? " bad" : ""), placeholder: "CivitAI or Hugging Face link", value: S.loraUrl, "aria-label": "LoRA link",
     oninput: (e) => { S.loraUrl = e.target.value; }, onkeydown: (e) => { if (e.key === "Enter") addLink(); } });
   const fileIn = h("input", { type: "file", accept: ".safetensors", multiple: true, class: "hidden", onchange: (e) => { uploadFiles([...e.target.files]); e.target.value = ""; } });
   const up = h("button", { class: "upload", onclick: () => fileIn.click(),
@@ -360,7 +360,7 @@ function pageLoras() {
   (lib || []).forEach((l) => rows.push(loraRow(l)));
   return h("div", { class: "two" },
     h("div", null,
-      h("h2", { class: "page", style: "font-size:28px;line-height:34px" }, "LoRAs"),
+      h("h2", { class: "page", style: "font-size:48px" }, "LoRAs"),
       h("p", { class: "sub", style: "margin-bottom:24px" }, "Add your own to use in ComfyUI."),
       h("div", { class: "card" }, h("h4", null, "Add by link"), h("p", null, "A CivitAI or Hugging Face page."),
         h("div", { class: "inline" }, linkIn, h("button", { class: "btn primary", disabled: busy || null, onclick: addLink }, "Install")),
@@ -473,6 +473,8 @@ function openMenu() {
     h("div", { class: "mrow" }, h("div", null, h("b", null, "System"),
       h("small", null, ov.gpu.present ? `${ov.gpu.name} · ${Math.round(ov.gpu.vram_gb)} GB VRAM` : "No GPU detected"),
       h("small", null, `${fmtBytes(ov.disk.free)} free of ${fmtBytes(ov.disk.total)}`))),
+    h("div", { class: "mrow" }, h("div", null, h("b", null, "ComfyUI theme"), h("small", null, "Haloform Dark. Import it in ComfyUI under Settings > Appearance > Color Palette.")),
+      h("a", { class: "btn sm", href: "/haloform-dark.json", download: "comfyui-haloform-dark.json" }, "Download")),
     h("details", { class: "acc" }, h("summary", null, h("span", null, "Access tokens", h("small", null, "Hugging Face, CivitAI")), h("span", { html: I.chev })),
       h("div", { class: "stack" }, h("p", { class: "fine", style: "margin:0" }, "Only needed for some downloads."),
         tokenField("Hugging Face", "hf_token", "hf_..."), tokenField("CivitAI", "civitai_token", "API key"))),

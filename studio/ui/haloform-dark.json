@@ -1,0 +1,44 @@
+{
+  "id": "haloform-dark",
+  "name": "Haloform Dark",
+  "colors": {
+    "node_slot": {},
+    "litegraph_base": {
+      "BACKGROUND_IMAGE": "",
+      "CLEAR_BACKGROUND_COLOR": "#0F0B0E",
+      "NODE_TITLE_COLOR": "#F7EDF2",
+      "NODE_SELECTED_TITLE_COLOR": "#F4B6CF",
+      "NODE_TEXT_COLOR": "#DCC5D0",
+      "NODE_DEFAULT_COLOR": "#33252D",
+      "NODE_DEFAULT_BGCOLOR": "#1A1318",
+      "NODE_DEFAULT_BOXCOLOR": "#F08DB5",
+      "NODE_BOX_OUTLINE_COLOR": "#F4B6CF",
+      "DEFAULT_SHADOW_COLOR": "rgba(0,0,0,0.5)",
+      "WIDGET_BGCOLOR": "#0F0B0E",
+      "WIDGET_OUTLINE_COLOR": "#4A3641",
+      "WIDGET_TEXT_COLOR": "#F7EDF2",
+      "WIDGET_SECONDARY_TEXT_COLOR": "#B79CA9",
+      "LINK_COLOR": "#F08DB5",
+      "EVENT_LINK_COLOR": "#F4B6CF",
+      "CONNECTING_LINK_COLOR": "#F4B6CF"
+    },
+    "comfy_base": {
+      "fg-color": "#F7EDF2",
+      "bg-color": "#0F0B0E",
+      "comfy-menu-bg": "#1A1318",
+      "comfy-menu-secondary-bg": "#33252D",
+      "comfy-input-bg": "#0F0B0E",
+      "input-text": "#F7EDF2",
+      "descrip-text": "#B79CA9",
+      "drag-text": "#C4AAB6",
+      "error-text": "#F08DB5",
+      "border-color": "#4A3641",
+      "tr-even-bg-color": "#1A1318",
+      "tr-odd-bg-color": "#0F0B0E",
+      "content-bg": "#33252D",
+      "content-fg": "#F7EDF2",
+      "content-hover-bg": "#35192A",
+      "content-hover-fg": "#F4B6CF"
+    }
+  }
+}
