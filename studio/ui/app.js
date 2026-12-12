@@ -153,8 +153,7 @@ function pageCreate() {
   const c = ov && ov.comfy;
   const chip = (k, label) => h("button", { class: "chip" + ((S.filter || "") === k ? " on" : ""), onclick: () => { S.filter = k; renderPage(); } }, label);
   return h("div", { class: "page-col" },
-    h("div", { class: "headrow" }, h("h1", { class: "hf-h" }, "Workflows"),
-      ov ? h("span", { class: "pill" }, `${wfs.length} workflow${wfs.length === 1 ? "" : "s"} · ${fmtBytes(wfs.reduce((a, w) => a + (wfProfile(w).remaining || 0), 0))} to install`) : null),
+    h("div", { class: "headrow" }, h("h1", { class: "hf-h" }, "Workflows")),
     kinds.length > 1 ? h("div", { class: "chips" }, chip("", "All"), kinds.map((k) => chip(k, k[0].toUpperCase() + k.slice(1)))) : null,
     !ov ? h("div", { class: "empty" }, "Connecting...") : h("div", { class: "cards" }, shown.map(heroCard)));
 }
