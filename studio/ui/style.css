@@ -182,7 +182,7 @@ pre.log{max-height:50vh;overflow:auto;background:var(--hf-bg);border:1px solid v
 .shell{min-height:100vh;background:var(--hf-bg);width:100%}
 .topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:28px;padding:0 clamp(16px,3vw,44px);height:56px;background:var(--hf-bg);border-bottom:1px solid var(--hf-border)}
 .logo{display:flex;align-items:center;height:100%;text-decoration:none}
-.logo img{height:44px;width:auto;display:block}
+.logo img{height:40px;width:auto;display:block;transform:translateY(-7px)}  /* the hat adds space above, so lift the wordmark onto the tab baseline */
 .logo-d{display:none!important}
 [data-theme=dark] .logo-l{display:none!important}
 [data-theme=dark] .logo-d{display:block!important}
