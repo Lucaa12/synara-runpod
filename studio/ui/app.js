@@ -102,7 +102,7 @@ function renderPage() { const p = $page(); if (p) p.replaceChildren(S.route === 
 
 function curTheme() {
   try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") return t; } catch (e) { /* ignore */ }
-  return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "light";   // light is the default; the toggle remembers a choice
 }
 function setTheme(t) {
   try { localStorage.setItem("theme", t); } catch (e) { /* ignore */ }
