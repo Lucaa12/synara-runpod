@@ -109,7 +109,7 @@ function setTheme(t) {
   document.documentElement.dataset.theme = t;
   render();
 }
-const LOGO = '<svg width="26" height="22" viewBox="0 0 30 26" fill="none" aria-hidden="true"><path d="M2 24 15 2l13 22" stroke="currentColor" stroke-width="2"/><ellipse cx="15" cy="16" rx="14" ry="5" stroke="#E58FB3" stroke-width="1.5" transform="rotate(-14 15 16)"/></svg>';
+const LOGO = '<svg width="26" height="22" viewBox="0 0 30 26" fill="none" aria-hidden="true"><path d="M2 24 15 2l13 22" stroke="currentColor" stroke-width="2"/><ellipse cx="15" cy="16" rx="14" ry="5" stroke="#2bd14a" stroke-width="1.5" transform="rotate(-14 15 16)"/></svg>';
 function sidebar() {
   const c = S.ov && S.ov.comfy;
   const link = (r, label) => h("a", { href: "#/" + r, class: "tab" + (S.route === r ? " on" : "") }, label);
