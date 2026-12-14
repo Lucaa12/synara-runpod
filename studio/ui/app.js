@@ -109,14 +109,14 @@ function setTheme(t) {
   document.documentElement.dataset.theme = t;
   render();
 }
-const LOGO = '<svg width="26" height="22" viewBox="0 0 30 26" fill="none" aria-hidden="true"><path d="M2 24 15 2l13 22" stroke="currentColor" stroke-width="2"/><ellipse cx="15" cy="16" rx="14" ry="5" stroke="#2bd14a" stroke-width="1.5" transform="rotate(-14 15 16)"/></svg>';
 function sidebar() {
   const c = S.ov && S.ov.comfy;
   const link = (r, label) => h("a", { href: "#/" + r, class: "tab" + (S.route === r ? " on" : "") }, label);
   const th = curTheme();
   const state = !c ? "Connecting..." : !c.installed ? "ComfyUI not installed" : c.running ? "ComfyUI running" : c.starting ? "ComfyUI starting..." : "ComfyUI stopped";
   return h("header", { class: "topbar" },
-    h("a", { href: "#/create", class: "logo" }, h("span", { html: LOGO }), "SYNARA"),
+    h("a", { href: "#/create", class: "logo", "aria-label": "Synara" },
+      h("img", { class: "logo-l", src: "/brand/logo-light.svg", alt: "Synara" }), h("img", { class: "logo-d", src: "/brand/logo-dark.svg", alt: "" })),
     h("nav", { class: "tabs" }, link("create", "Workflows"), link("loras", "LoRAs")),
     h("div", { class: "top-right" },
       h("span", { class: "status" + (c && c.running ? " live" : "") }, h("i"), state),
