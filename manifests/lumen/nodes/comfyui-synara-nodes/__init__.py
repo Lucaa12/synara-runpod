@@ -8,6 +8,7 @@ from .compatibility import LazySwitch, Seed, Integer, DualClockSampler
 from .dataset import DatasetInput
 from .finish import CameraFinish, SaveWithoutMetadata, SensorGrain
 from .lora import OptionalLoRALoader
+from .phone import PhonePrompt, PhoneProcessing
 
 NODE_CLASS_MAPPINGS = {
     "SYNARA_LazySwitch": LazySwitch,
@@ -19,6 +20,8 @@ NODE_CLASS_MAPPINGS = {
     "SYNARA_SaveWithoutMetadata": SaveWithoutMetadata,
     "SYNARA_DatasetInput": DatasetInput,
     "SYNARA_OptionalLoRALoader": OptionalLoRALoader,
+    "SYNARA_PhonePrompt": PhonePrompt,
+    "SYNARA_PhoneProcessing": PhoneProcessing,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "SYNARA_LazySwitch": "SYNARA · Lazy Switch",
@@ -30,6 +33,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "SYNARA_SaveWithoutMetadata": "SYNARA · Save Without Metadata",
     "SYNARA_DatasetInput": "SYNARA · Dataset Input",
     "SYNARA_OptionalLoRALoader": "SYNARA · Optional LoRA Loader",
+    "SYNARA_PhonePrompt": "SYNARA · Phone Prompt",
+    "SYNARA_PhoneProcessing": "SYNARA · Phone Processing",
 }
 WEB_DIRECTORY = "./web"
 
