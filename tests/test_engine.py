@@ -368,3 +368,23 @@ class MetamorphManifestTest(unittest.TestCase):
         def same(c):
             return not (c.left_only or c.right_only or c.diff_files) and all(same(s) for s in c.subdirs.values())
         self.assertTrue(same(cmp))
+
+
+class ReleaseZipTest(unittest.TestCase):
+    def test_extract_flattens_top_folder_and_checks_provides(self):
+        import tempfile, zipfile, pathlib
+        from studio import engine
+
+        class J:
+            def set(self, *a, **k): pass
+            def log(self, *a): pass
+
+        d = pathlib.Path(tempfile.mkdtemp())
+        with zipfile.ZipFile(d / "r.zip", "w") as z:
+            z.writestr("pkg/__init__.py", "x")
+            z.writestr("pkg/core.cpython-311-x86_64-linux-gnu.so", "bin")
+        it = {"key": "k", "provides": "core.cpython-311-*.so"}
+        engine._extract_release(J(), it, d, "r.zip")
+        self.assertTrue((d / "__init__.py").exists())
+        with self.assertRaises(engine.StepError):
+            engine._extract_release(J(), {"key": "k", "provides": "core.cpython-312-*.so"}, d, "r.zip")

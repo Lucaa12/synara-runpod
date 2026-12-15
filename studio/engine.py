@@ -581,6 +581,8 @@ def item_status(it: dict) -> dict:
             return {"state": "missing", "why": "update"}
         if (d / ".git").exists() and it.get("commit") and not git_head(d).startswith(it["commit"]):
             return {"state": "missing", "why": "pin changed"}
+        if it.get("provides") and not any(d.glob(it["provides"])):
+            return {"state": "missing", "why": "incomplete"}
         if it.get("requirements"):
             h = _req_hash(d) if has_reqs(d / "requirements.txt") else None
             if h and state.get("nodereq", it["id"]) != h:
@@ -802,6 +804,29 @@ def install_bundled_node(job: Job, it: dict):
     job.set(it["key"], msg="bundled")
 
 
+def _extract_release(job: Job, it: dict, dest: Path, name: str):
+    """Unpack a release zip that sits in the cloned repo into the node folder (flattening one top folder)."""
+    import zipfile
+    z = dest / name
+    if not z.is_file():
+        raise StepError(f"{name} is not in the repo ({dest.name}).")
+    job.set(it["key"], msg="Unpacking release...")
+    root = dest.resolve()
+    with zipfile.ZipFile(z) as zf:
+        names = [n for n in zf.namelist() if not n.endswith("/")]
+        tops = {n.split("/", 1)[0] for n in names if "/" in n}
+        strip = tops.pop() + "/" if len(tops) == 1 and all(n.startswith(next(iter(tops), "") + "/") for n in names) else ""
+        for n in names:
+            rel = n[len(strip):] if strip and n.startswith(strip) else n
+            out = (dest / rel).resolve()
+            if root not in out.parents:
+                raise StepError("Release zip has an unsafe path.")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(zf.read(n))
+    if it.get("provides") and not any(dest.glob(it["provides"])):
+        raise StepError(f"The release does not contain {it['provides']} (wrong Python version?).")
+
+
 def install_node(job: Job, it: dict):
     if it.get("bundled_src") and not it.get("repo"):
         return install_bundled_node(job, it)
@@ -822,6 +847,8 @@ def install_node(job: Job, it: dict):
         state.set("commits", it["id"], {"repo": repo, "commit": head, "pinned": bool(it.get("commit"))})
         if not it.get("commit"):
             job.log(f"NOTE: {it['id']} is not pinned. Resolved to {head[:10]}.")
+    if it.get("release_zip"):
+        _extract_release(job, it, dest, it["release_zip"])
     if it.get("requirements") and has_reqs(dest / "requirements.txt"):
         job.set(it["key"], msg="Installing Python requirements...")
         if run(job, pip_cmd() + ["-r", "requirements.txt"], cwd=dest) != 0:

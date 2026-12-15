@@ -67,14 +67,17 @@
     {
       "id": "synara-lumen-core",
       "name": "Synara Lumen Core",
-      "repo": null,
+      "repo": "https://github.com/Lucaa12/synara-core",
       "commit": null,
       "requirements": false,
       "license": "Proprietary (licensed)",
       "profiles": [
         "basic"
       ],
-      "note": "Closed-source compiled node (Python 3.11, linux x86_64). Not bundled in this public template: it is downloaded from a private source. Still needs a download link."
+      "note": "Closed-source compiled node (Python 3.11, linux x86_64), licensed to you. Downloaded from a private repo: if it fails, add a GitHub token in the menu.",
+      "dir": "synara-lumen-core",
+      "release_zip": "synara-lumen-core-release-py311.zip",
+      "provides": "core.cpython-311-*.so"
     },
     {
       "id": "synara-haloform",

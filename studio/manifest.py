@@ -138,7 +138,7 @@ def select_items(m: dict, pid: str, everything: bool = False) -> list[dict]:
             repo=repo, commit=n.get("commit"), ref=n.get("ref"), manager_id=n.get("manager_id"),
             requirements=bool(n.get("requirements", False)), license=n.get("license"),
             optional=bool(n.get("optional", False)), note=n.get("note"),
-            bundled_src=bsrc,
+            bundled_src=bsrc, release_zip=n.get("release_zip"), provides=n.get("provides"),
             group="Custom nodes", needs_source=not (repo or n.get("manager_id") or bsrc),
         )
 

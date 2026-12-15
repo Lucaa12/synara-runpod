@@ -496,9 +496,9 @@ function openMenu() {
       h("small", null, `${fmtBytes(ov.disk.free)} free of ${fmtBytes(ov.disk.total)}`))),
     h("div", { class: "mrow" }, h("div", null, h("b", null, "ComfyUI theme"), h("small", null, "Haloform Dark. Import it in ComfyUI under Settings > Appearance > Color Palette.")),
       h("a", { class: "btn sm", href: "/haloform-dark.json", download: "comfyui-haloform-dark.json" }, "Download")),
-    h("details", { class: "acc" }, h("summary", null, h("span", null, "Access tokens", h("small", null, "Hugging Face, CivitAI")), h("span", { html: I.chev })),
+    h("details", { class: "acc" }, h("summary", null, h("span", null, "Access tokens", h("small", null, "Hugging Face, CivitAI, GitHub")), h("span", { html: I.chev })),
       h("div", { class: "stack" }, h("p", { class: "fine", style: "margin:0" }, "Only needed for some downloads."),
-        tokenField("Hugging Face", "hf_token", "hf_..."), tokenField("CivitAI", "civitai_token", "API key"))),
+        tokenField("Hugging Face", "hf_token", "hf_..."), tokenField("CivitAI", "civitai_token", "API key"), tokenField("GitHub", "github_token", "github_pat_..."))),
     h("p", { class: "fine" }, "Synara Studio v" + ov.version),
   ]);
 }
