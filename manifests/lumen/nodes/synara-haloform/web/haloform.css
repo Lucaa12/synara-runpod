@@ -1,0 +1,138 @@
+/* Synara Haloform: ComfyUI node styling. Square corners, 1px borders, no shadows. */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500&family=Montserrat:wght@500;600;700;800&display=swap');
+
+.hf-node {
+  --hf-chrome: linear-gradient(100deg,#8a9a8f 0%,#8df29e 16%,#f2fff4 30%,#7fd992 46%,#ffffff 58%,#6fea85 72%,#8fa095 88%,#8df29e 100%);
+  --hf-surface: #121a14;
+  --hf-field: #0a0f0b;
+  --hf-border: #233328;
+  --hf-border-strong: #35503b;
+  --hf-green: #4af162;
+  --hf-green-soft: #12301a;
+  --hf-text: #f2faf4;
+  --hf-text-2: #cfe2d3;
+  --hf-muted: #9cb5a2;
+
+  --foreground: #f2faf4;
+  --node-foreground: #f2faf4;
+  --input-text: #f2faf4;
+  --muted: #233328;
+  --muted-foreground: #9cb5a2;
+  --secondary: #233328;
+  --accent: #12301a;
+  --ring: #4af162;
+  --primary: #4af162;
+  --input: #0a0f0b;
+  --component-node-widget-background: #0a0f0b;
+  --component-node-widget-background-hovered: #12301a;
+  --color-bypass: #9cb5a2;
+  --bypass: #9cb5a2;
+  --color-datatype-IMAGE: #4af162;
+  --color-datatype-LATENT: #8df29e;
+  --color-datatype-MODEL: #8a9a8f;
+  --color-datatype-CLIP: #b0c6b5;
+  --color-datatype-VAE: #7fd992;
+  --color-datatype-CONDITIONING: #cfe2d3;
+  --color-datatype-STRING: #9cb5a2;
+  --color-datatype-INT: #b0c6b5;
+  --color-datatype-FLOAT: #b0c6b5;
+  --color-datatype-BOOLEAN: #cfe2d3;
+
+  color: var(--hf-text-2);
+  font-family: 'Inter', system-ui, sans-serif;
+  filter: none;
+  box-shadow: none;
+}
+
+.hf-node [data-testid="node-inner-wrapper"] {
+  background: var(--hf-surface);
+  border: 1px solid var(--hf-border-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+.hf-node.hf-hero [data-testid="node-inner-wrapper"] { border-color: var(--hf-green); }
+
+.hf-node .lg-node-header {
+  color: var(--hf-text);
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  border-radius: 0;
+}
+
+.hf-node :is(input, textarea, select, button, [role="combobox"], [role="spinbutton"]) {
+  border-radius: 0 !important;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+}
+.hf-node :is(input, textarea, select) {
+  color: var(--hf-text);
+  border: 1px solid var(--hf-border-strong);
+}
+.hf-node :is(input, textarea):focus,
+.hf-node :is(input, textarea, select, button):focus-visible {
+  outline: 2px solid var(--hf-green);
+  outline-offset: 1px;
+}
+.hf-node textarea { color: var(--hf-text); line-height: 1.5; }
+
+/* Hint badge */
+.hf-node .lg-node-header[data-synara-hint]::after {
+  content: "?";
+  position: absolute;
+  top: 7px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--hf-border-strong);
+  border-radius: 0;
+  color: var(--hf-green);
+  font: 700 10px 'Montserrat', sans-serif;
+  letter-spacing: 0;
+  pointer-events: none;
+}
+
+/* Guide note */
+.hf-node.hf-guide :is(.comfy-markdown-content, .tiptap) {
+  color: var(--hf-text-2);
+  padding: 16px 20px 12px;
+  font: 400 14px/1.5 'Inter', system-ui, sans-serif !important;
+}
+.hf-node.hf-guide :is(h1, h2, h3) {
+  font-family: 'Bebas Neue', 'Oswald', 'Arial Narrow', sans-serif;
+  font-weight: 400;
+  font-size: 56px;
+  line-height: .95;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  margin: 0 0 10px;
+  background: var(--hf-chrome);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.hf-node.hf-guide p { margin: 0 0 10px; }
+.hf-node.hf-guide strong {
+  color: var(--hf-text);
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.hf-node.hf-guide a { color: var(--hf-green); text-decoration: underline; text-underline-offset: 3px; }
+.hf-node.hf-guide code {
+  color: var(--hf-text);
+  background: var(--hf-field);
+  border: 1px solid var(--hf-border);
+  padding: 1px 5px;
+  border-radius: 0;
+}
+
+/* Canvas backdrop */
+.synara-haloform-canvas { background-color: #0a0f0b; }

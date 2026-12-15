@@ -19,6 +19,8 @@ Restart ComfyUI.
 | SYNARA · Optional LoRA Loader | Applies a LoRA, or passes model and CLIP through when set to `(None)` |
 | SYNARA · Camera Finish | Sensor noise, red/blue fringing, horizontal motion blur, JPEG compression |
 | SYNARA · Sensor Grain | Seeded luminance and chroma grain from ISO presets |
+| SYNARA · Phone Prompt | Adds candid phone-photo wording (shot, light, handheld imperfection) to a prompt |
+| SYNARA · Phone Processing | Smart-HDR tone, mild oversharpening, saturation and vignette presets |
 | SYNARA · Save Without Metadata | Saves PNG or JPEG without the workflow, prompt or EXIF |
 | SYNARA · Dataset Input | Queue of reference images and videos with a built-in uploader |
 | SYNARA · Lazy Switch | Boolean switch that only evaluates the chosen branch |
