@@ -17,6 +17,15 @@ COPY tools /opt/synara-studio/tools
 COPY start.sh /opt/synara-studio/start.sh
 RUN chmod +x /opt/synara-studio/start.sh
 
+# Bake the slow, repetitive part of the install into the image: a ComfyUI checkout (the pod copies it instead of
+# cloning) and every pip package it and the node packs need. The pod then only confirms "already installed".
+# torch & friends are pinned to what the base image ships so nothing here can replace them.
+RUN git clone -q --depth 50 https://github.com/comfyanonymous/ComfyUI.git /opt/comfy-seed \
+ && pip freeze | grep -iE '^(torch|torchvision|torchaudio|triton|xformers)==' > /tmp/torch-pins.txt \
+ && pip install --no-cache-dir -c /tmp/torch-pins.txt -r /opt/comfy-seed/requirements.txt \
+ && python3 /opt/synara-studio/tools/prebake.py /opt/synara-studio /tmp/torch-pins.txt \
+ && rm -rf /root/.cache /tmp/torch-pins.txt
+
 WORKDIR /opt/synara-studio
 EXPOSE 8080 8188
 CMD ["/opt/synara-studio/start.sh"]

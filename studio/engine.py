@@ -719,6 +719,10 @@ def ensure_base(job: Job, base: dict):
     job.set(key, state="running", msg="Checking ComfyUI...")
     job.phase = "ComfyUI"
     repo = base.get("repo") or util.COMFY_REPO_DEFAULT
+    seed = Path(os.environ.get("COMFY_SEED", "/opt/comfy-seed"))
+    if not (COMFY_DIR / "main.py").exists() and (seed / "main.py").exists() and not (COMFY_DIR / ".git").exists():
+        job.set(key, msg="Copying ComfyUI from the image...")
+        shutil.copytree(seed, COMFY_DIR, symlinks=True, dirs_exist_ok=True)
     head = git_sync(job, repo, COMFY_DIR, base.get("commit"), base.get("ref") or "master")
     state.set("commits", "comfyui", {"repo": repo, "commit": head, "pinned": bool(base.get("commit"))})
     if not base.get("commit"):
